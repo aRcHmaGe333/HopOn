@@ -128,6 +128,8 @@ class HopOn:
         self.rides: dict[str, dict] = {}
 
     def register_driver(self, payload: dict) -> dict:
+        from backend.green_incentives import vehicle_policy
+        vehicle = vehicle_policy(payload)
         raw_route = payload.get('route')
         if not isinstance(raw_route, list) or not 2 <= len(raw_route) <= 100:
             raise ValueError('Driver route needs 2–100 waypoints')
@@ -143,7 +145,7 @@ class HopOn:
             driver_id, token = token_urlsafe(12), token_urlsafe(32)
             self.drivers[driver_id] = dict(id=driver_id, token=token, route=route,
                 position=position, seats=seats, label=label, online=True,
-                last_seen=self.clock())
+                last_seen=self.clock(), **vehicle)
             return {'driver_id': driver_id, 'token': token, 'status': 'online'}
 
     def _driver(self, driver_id, token):
@@ -162,6 +164,18 @@ class HopOn:
             driver['last_seen'] = self.clock()
             self._refresh()
             return {'status': 'online' if driver['online'] else 'offline'}
+
+    def demand_plans(self, payload):
+        from backend.demand import plans
+        from backend.green_incentives import vehicle_policy
+        with self.lock:
+            position = coordinate(payload.get('position'))
+            seats = int(payload.get('seats', 3))
+            if not 1 <= seats <= 8:
+                raise ValueError('Seats must be between 1 and 8')
+            driver = dict(id='preview', position=position, seats=seats, **vehicle_policy(payload))
+            self._refresh()
+            return {'plans': plans(self, driver, payload)}
 
     def request_ride(self, payload: dict) -> dict:
         origin = coordinate(payload.get('origin'))
@@ -188,7 +202,8 @@ class HopOn:
                 available.append(offer)
         if not available:
             return
-        offer = min(available, key=lambda x: (x['score'], x['driver_id']))
+        from backend.green_incentives import incentive
+        offer = min(available, key=lambda x: (x['score'] + incentive(self.drivers[x['driver_id']], x['ride_km'])['ranking_adjustment'], x['driver_id']))
         offer['handshake_code'] = str(1000 + randbelow(9000))
         offer['handshake_color'] = choice(['#0a6973', '#693ab9', '#b95c07', '#236d45', '#ad286b'])
         ride.update(status='assigned', match=offer, arrived_at=None,
