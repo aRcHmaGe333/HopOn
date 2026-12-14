@@ -2,7 +2,7 @@
 
 ## Research principle
 
-Technological progress can produce collective gains while abruptly depriving individuals of livelihoods. Discrepancies between the rate of innovation and society's capacity to adapt may compound across successive disruptions. Whether this growth is exponential is a hypothesis to examine, not an assumed empirical result.
+Technological progress can reduce the labour necessary to meet human needs. Whether individuals consequently lose access to the means of living depends on human-designed institutions, ownership arrangements and distribution mechanisms. Distinguish changes in labour demand from the societal mechanisms through which those changes translate into deprivation. Discrepancies between the rate of innovation and society's capacity to adapt may compound across successive disruptions. Whether this growth is exponential is a hypothesis to examine, not an assumed empirical result.
 
 The objective is to protect people through economic transitions while allowing useful technological and organizational progress. Preservation of existing corporate structures, ownership rights, control, returns and responsibilities are distinct questions from the protection of individuals' livelihoods.
 
