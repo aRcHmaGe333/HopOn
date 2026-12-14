@@ -1,6 +1,5 @@
-"""Configurable environmental incentives, in SEK per actual vehicle-km.
-Illustrative pilot policy, not measured lifecycle emissions or a funded subsidy.
-Unknown/unverified vehicles receive no subsidy or ranking advantage.
+"""Environmental preference through ride allocation, not monetary payments.
+Illustrative tailpipe emissions policy; vehicle data is self-reported in pilot.
 """
 from math import isfinite
 
@@ -19,18 +18,14 @@ def vehicle_policy(payload):
     elif co2 == 0: raise ValueError('Combustion and hybrid vehicles require positive CO2')
     return {'vehicle_type': kind, 'co2_g_km': co2}
 
-def incentive(vehicle, km, budget=0):
-    """Reward lower tailpipe emissions; no passenger surcharge.
-    Bonus is capped by externally supplied budget, zero by default.
-    Ranking adjustment is bounded so waiting-time priority can still prevail.
+def incentive(vehicle, km):
+    """Bounded matching preference; lower score wins.
+    No extra payment, fare adjustment or subsidy budget.
     """
-    if not isfinite(km) or km < 0 or not isfinite(budget) or budget < 0:
-        raise ValueError('Invalid distance or subsidy budget')
+    if not isfinite(km) or km < 0:
+        raise ValueError('Invalid distance')
     kind = vehicle.get('vehicle_type', 'unknown')
     co2 = vehicle.get('co2_g_km', 170)
-    rate = 0 if kind == 'unknown' else min(1.0, max(0, (170-co2)/170))
     penalty = min(90, max(-30, (co2-170)*.35)) if kind != 'unknown' else 0
-    return {'subsidy_sek': round(min(budget, km*rate), 2),
-            'ranking_adjustment': round(penalty, 2),
-            'tailpipe_co2_g': round(km*co2),
-            'illustrative_rate_sek_km': round(rate, 3)}
+    return {'ranking_adjustment': round(penalty, 2),
+            'tailpipe_co2_g': round(km*co2)}
