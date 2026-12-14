@@ -77,7 +77,16 @@ def plans(engine, driver, payload):
                 matching_requests=len(matches),replacement_candidates=max(0,len(matches)-driver['seats']),
                 probability=round(chance,4),expected_net=round(net,2),estimated_cost=round(cost,2),
                 eligible=eligible,demand_score=round(age+frequency,3),motivation=motivation,
-                scenario_only=True))
+                scenario_only=True,
+                calculation=dict(minimum_probability=confidence,
+                    assumed_show_probability=show, target_net_sek=target,
+                    cost_per_km=per_km, cost_per_hour=per_hour,
+                    estimated_first_pickup_s=min(o['estimated_arrival_s'] for _,o in matches),
+                    estimated_last_candidate_pickup_s=max(o['estimated_arrival_s'] for _,o in matches),
+                    longest_current_passenger_wait_s=round(max(now-r['created_at'] for r,_ in matches)),
+                    recent_demand_weight=round(frequency,3),
+                    probability_basis='Independent show-up assumption; not calibrated or guaranteed',
+                    allocation_competition_modelled=False)))
     candidates.sort(key=lambda p:(p['eligible'],p['demand_score'] if motivation!='earnings' else p['expected_net'],
                                   p['demand_score'],p['probability'],-p['km']),reverse=True)
     unique=[]
